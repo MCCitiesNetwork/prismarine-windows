@@ -409,3 +409,31 @@ describe('findInventoryItem (#138)', () => {
     assert.equal(foundContainer.slot, 0)
   })
 })
+
+// npm's minecraft-data has no 26.4 yet: a 1.21.11 registry with 26.4's jukeboxMenu feature
+describe('26.4 window types', () => {
+  const base = require('prismarine-registry')('1.21.11')
+  const registry264 = Object.create(base)
+  registry264.supportFeature = f => f === 'jukeboxMenu' || base.supportFeature(f)
+  const windows264 = require('..')(registry264)
+
+  // the 26.4 server's minecraft:menu registry, by protocol id
+  const menus = ['generic_9x1', 'generic_9x2', 'generic_9x3', 'generic_9x4', 'generic_9x5', 'generic_9x6', 'generic_3x3', 'crafter_3x3',
+    'jukebox', 'anvil', 'beacon', 'blast_furnace', 'brewing_stand', 'crafting', 'enchantment', 'furnace', 'grindstone', 'hopper',
+    'lectern', 'loom', 'merchant', 'shulker_box', 'smithing', 'smoker', 'cartography', 'stonecutter']
+
+  it('numbers the window types like the 26.4 menu registry, jukebox at 8', () => {
+    menus.forEach((name, id) => assert.equal(windows264.createWindow(1, id, 'w').type, `minecraft:${name}`, `id ${id}`))
+  })
+
+  it('opens the jukebox as a three-row container', () => {
+    const win = windows264.createWindow(1, 8, 'jukebox')
+    assert.equal(win.inventoryStart, 27)
+    assert.equal(win.slots.length, 63)
+  })
+
+  it('leaves 1.21.11 without a jukebox', () => {
+    const windows12111 = require('..')(base)
+    assert.equal(windows12111.createWindow(1, 8, 'w').type, 'minecraft:anvil')
+  })
+})
